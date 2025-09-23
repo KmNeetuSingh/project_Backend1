@@ -6,6 +6,6 @@ public class As {
 
     @GetMapping("/hello")
     public String sayHello() {
-        return "Hello from Spring Boot!";
+        return "Hello from Spring !";
     }
 }

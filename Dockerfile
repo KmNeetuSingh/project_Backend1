@@ -1,27 +1,12 @@
-# Use OpenJDK 17 as base image
-FROM openjdk:17-jdk-slim
+# Step 1: Build the JAR using Gradle
+FROM gradle:8.7-jdk21 AS build
+COPY --chown=gradle:gradle . /home/gradle/project
+WORKDIR /home/gradle/project
+RUN gradle bootJar --no-daemon
 
-# Set working directory
+# Step 2: Run the built JAR
+FROM eclipse-temurin:21-jdk
 WORKDIR /app
-
-# Copy Gradle wrapper and build files
-COPY gradlew gradlew.bat build.gradle settings.gradle ./
-COPY gradle/ gradle/
-
-# Copy source code
-COPY src/ src/
-
-# Make gradlew executable
-RUN chmod +x gradlew
-
-# Build the application
-RUN ./gradlew build -x test
-
-# Copy the built JAR file
-COPY build/libs/*.jar app.jar
-
-# Expose port 8080
+COPY --from=build /home/gradle/project/build/libs/*.jar app.jar
 EXPOSE 8080
-
-# Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
