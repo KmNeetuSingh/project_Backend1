@@ -1,8 +1,9 @@
-# Step 1: Build the JAR using Gradle
+# Step 1: Build the JAR using Gradle Wrapper
 FROM gradle:8.7-jdk21 AS build
-COPY --chown=gradle:gradle . /home/gradle/project
 WORKDIR /home/gradle/project
-RUN gradle bootJar --no-daemon
+COPY . .
+RUN chmod +x gradlew
+RUN ./gradlew bootJar --no-daemon
 
 # Step 2: Run the built JAR
 FROM eclipse-temurin:21-jdk
